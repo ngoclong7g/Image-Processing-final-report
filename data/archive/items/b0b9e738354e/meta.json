@@ -1,0 +1,36 @@
+{
+  "item_id": "b0b9e738354e",
+  "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+  "created_at": "2026-12-13T06:22:58.904124+00:00",
+  "index_source": "restored",
+  "restored_rel": "restored.png",
+  "depth_effect_rel": "depth_effect.png",
+  "metadata": {
+    "note": "",
+    "source_label": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+    "alignment_status": "accepted",
+    "restoration_source": "deep",
+    "metrics": {
+      "degraded": {
+        "psnr": 26.07,
+        "ssim": 0.5209
+      },
+      "baseline": {
+        "psnr": 29.99,
+        "ssim": 0.7815
+      },
+      "deep": {
+        "psnr": 32.57,
+        "ssim": 0.8303
+      }
+    },
+    "depth_params": {
+      "source": "deep",
+      "blur_strength": 19.0,
+      "focus_threshold": 0.51,
+      "feather_width": 0.18,
+      "invert_focus": false,
+      "bg_desaturate": 0.15
+    }
+  }
+}

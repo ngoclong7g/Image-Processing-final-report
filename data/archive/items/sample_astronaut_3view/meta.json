@@ -1,0 +1,16 @@
+{
+  "item_id": "sample_astronaut_3view",
+  "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+  "created_at": "2026-12-13T06:23:14.345638+00:00",
+  "index_source": "restored",
+  "restored_rel": "restored.png",
+  "depth_effect_rel": "depth_effect.png",
+  "metadata": {
+    "source_credit": "NASA Public Domain (Eileen Collins via scikit-image.data.astronaut)",
+    "suggested_queries": [
+      "nữ phi hành gia mặc đồ bảo hộ màu cam",
+      "portrait of an astronaut in an orange spacesuit"
+    ],
+    "seeded_sample": "astronaut_3view"
+  }
+}

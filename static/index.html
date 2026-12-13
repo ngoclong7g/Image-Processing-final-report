@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Media Restoration &amp; Semantic Archiving Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">IM</div>
+      <div>
+        <h1>Intelligent Media Restoration &amp; Semantic Archiving Studio</h1>
+        <p class="subtitle">Nhập môn Xử lý Ảnh &amp; Video — Căn chỉnh • Khử nhiễu • Chiều sâu • Tìm kiếm ngữ nghĩa</p>
+      </div>
+    </div>
+    <div class="status-pills" id="status-pills">
+      <span class="pill" id="pill-device">Thiết bị: đang kiểm tra...</span>
+      <span class="pill" id="pill-models">Mô hình: đang kiểm tra...</span>
+      <span class="pill pill-accent" id="pill-langs">Ngôn ngữ: Tiếng Việt &amp; English</span>
+      <span class="pill" id="pill-archive">Kho ảnh: 0 cảnh</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Global Alert / Error Banner -->
+    <div id="alert-box" class="alert hidden" role="alert">
+      <div class="alert-content">
+        <strong id="alert-title">Thông báo</strong>
+        <p id="alert-message"></p>
+        <p id="alert-hint" class="alert-hint"></p>
+      </div>
+      <button class="btn-icon" id="alert-close" title="Đóng">✕</button>
+    </div>
+
+    <!-- Stepper Navigation -->
+    <nav class="stepper" aria-label="4 bước xử lý">
+      <button class="step-tab active" data-step="1" id="tab-step-1">
+        <span class="step-num">1</span>
+        <span>Căn chỉnh &amp; Ghép</span>
+      </button>
+      <button class="step-tab" data-step="2" id="tab-step-2" disabled>
+        <span class="step-num">2</span>
+        <span>Phục hồi ảnh</span>
+      </button>
+      <button class="step-tab" data-step="3" id="tab-step-3" disabled>
+        <span class="step-num">3</span>
+        <span>Hiệu ứng Chiều sâu</span>
+      </button>
+      <button class="step-tab" data-step="4" id="tab-step-4">
+        <span class="step-num">4</span>
+        <span>Kho ảnh &amp; Tìm kiếm</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- INPUT LAUNCHER + STEP 1: ALIGNMENT & STITCHING        -->
+    <!-- ===================================================== -->
+    <section id="panel-step-1" class="step-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Đầu vào &amp; Bộ ảnh mẫu chạy nhanh (1–3 ảnh cùng cảnh)</h2>
+            <p class="muted">Chọn 1 bộ ảnh mẫu có sẵn để chạy trọn quy trình 4 bước hoặc tải lên ảnh của bạn.</p>
+          </div>
+        </div>
+
+        <div class="sample-bar" id="sample-bar">
+          <!-- Populated dynamically from /api/status -->
+        </div>
+
+        <div class="divider"><span>hoặc tải ảnh từ máy tính</span></div>
+
+        <form id="upload-form" class="upload-grid">
+          <div class="form-group">
+            <label for="input-files">Ảnh đầu vào (1 ảnh đơn hoặc 2–3 ảnh cùng cảnh chồng lấp) *</label>
+            <input type="file" id="input-files" accept="image/png,image/jpeg,image/webp" multiple />
+            <small class="muted" id="file-count-hint">Chưa chọn tệp nào.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="input-clean-gt">Ảnh sạch đối chiếu — tùy chọn (để tính PSNR/SSIM &amp; ảnh sai khác ở Bước 2)</label>
+            <input type="file" id="input-clean-gt" accept="image/png,image/jpeg,image/webp" />
+          </div>
+
+          <div class="form-group inline-controls">
+            <div>
+              <label for="detector-select">Đặc trưng (Step 1)</label>
+              <select id="detector-select">
+                <option value="sift" selected>SIFT (Khuyên dùng)</option>
+                <option value="orb">ORB (Nhanh)</option>
+              </select>
+            </div>
+            <div>
+              <label for="ratio-input">Lowe Ratio: <span id="ratio-val">0.75</span></label>
+              <input type="range" id="ratio-input" min="0.50" max="0.90" step="0.05" value="0.75" />
+            </div>
+            <div>
+              <label for="ransac-input">RANSAC (px): <span id="ransac-val">4.0</span></label>
+              <input type="range" id="ransac-input" min="1.5" max="10.0" step="0.5" value="4.0" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btn-run-step1">
+              Chạy Bước 1: Căn chỉnh &amp; Hợp nhất
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 1 Results -->
+      <div id="step1-results" class="card hidden">
+        <div class="card-header">
+          <div class="status-row">
+            <h2>Kết quả Bước 1: Căn chỉnh &amp; Hợp nhất</h2>
+            <span id="step1-badge" class="badge">ACCEPTED</span>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-warning hidden" id="btn-use-reference">
+              Tiếp tục Bước 2 chỉ với ảnh tham chiếu
+            </button>
+            <button class="btn btn-primary hidden" id="btn-goto-step2">
+              Sang Bước 2: Phục hồi ảnh →
+            </button>
+          </div>
+        </div>
+
+        <p id="step1-reason" class="reason-banner"></p>
+
+        <div class="stats-grid" id="step1-stats"></div>
+
+        <div class="visual-tabs" id="step1-visual-tabs">
+          <button class="vtab active" data-target="merged">Ảnh ghép / Tham chiếu</button>
+          <button class="vtab" data-target="raw_matches">Cặp điểm trước lọc</button>
+          <button class="vtab" data-target="filtered_matches">Cặp điểm sau lọc (Lowe)</button>
+          <button class="vtab" data-target="inliers">Cặp điểm Inliers (RANSAC)</button>
+          <button class="vtab" data-target="warp_overlay">Ảnh chồng sau Warp</button>
+          <button class="vtab" data-target="valid_mask">Vùng pixel hợp lệ</button>
+        </div>
+
+        <div class="visual-stage">
+          <img id="step1-main-img" alt="Kết quả Bước 1" />
+          <div id="step1-mask-legend" class="legend hidden">
+            <span><i class="dot dot-invalid"></i> Ngoài vùng hợp lệ</span>
+            <span><i class="dot dot-1"></i> 1 ảnh</span>
+            <span><i class="dot dot-2"></i> Chồng lấp 2 ảnh</span>
+            <span><i class="dot dot-3"></i> Chồng lấp 3 ảnh</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- STEP 2: IMAGE RESTORATION (DENOISING)                 -->
+    <!-- ===================================================== -->
+    <section id="panel-step-2" class="step-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Bước 2: Phục hồi ảnh — Khử nhiễu (Cổ điển vs. DnCNN Deep Learning)</h2>
+            <p class="muted">So sánh ảnh đầu vào bị nhiễu, mốc cổ điển (Non-Local Means / Bilateral) và mô hình học sâu DnCNN 20 lớp.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-run-step2">Chạy Phục hồi ảnh</button>
+            <button class="btn btn-success hidden" id="btn-goto-step3">Sang Bước 3: Chiều sâu →</button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div>
+            <label for="baseline-method">Phương pháp cổ điển (Baseline)</label>
+            <select id="baseline-method">
+              <option value="nlm" selected>Non-Local Means (NLM Colored)</option>
+              <option value="bilateral">Bilateral Filter</option>
+            </select>
+          </div>
+          <div>
+            <label for="baseline-strength">Cường độ Baseline: <span id="baseline-strength-val">10</span></label>
+            <input type="range" id="baseline-strength" min="3" max="25" step="1" value="10" />
+          </div>
+          <div>
+            <label for="synthetic-sigma">Thêm nhiễu giả lập (nếu ảnh sạch): <span id="synthetic-sigma-val">0</span></label>
+            <input type="range" id="synthetic-sigma" min="0" max="45" step="5" value="0" />
+          </div>
+          <div>
+            <label for="step2-forward-source">Ảnh dùng cho Bước 3</label>
+            <select id="step2-forward-source">
+              <option value="deep" selected>DnCNN Deep Learning (Khuyên dùng)</option>
+              <option value="baseline">Baseline cổ điển</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="step2-results" class="hidden">
+        <!-- Main 3-way Comparison -->
+        <div class="card">
+          <div class="card-header">
+            <h3>So sánh toàn cảnh (Nhấn vào ảnh bên trái để dời khung soi chi tiết ROI)</h3>
+            <span class="muted" id="roi-coords-label">ROI: —</span>
+          </div>
+          <div class="compare-grid-3">
+            <figure class="img-card">
+              <figcaption>1. Ảnh đầu vào (Nhiễu / Hỏng)</figcaption>
+              <div class="roi-canvas-wrap" id="roi-click-target" title="Click để chọn vùng soi chi tiết">
+                <img id="img-s2-degraded" alt="Ảnh bị hỏng" />
+                <div id="roi-box-overlay" class="roi-box"></div>
+              </div>
+            </figure>
+            <figure class="img-card">
+              <figcaption id="cap-s2-baseline">2. Baseline cổ điển (NLM)</figcaption>
+              <img id="img-s2-baseline" alt="Kết quả Baseline" />
+            </figure>
+            <figure class="img-card img-card-highlight">
+              <figcaption>3. Phương pháp nhóm chọn (DnCNN 20L)</figcaption>
+              <img id="img-s2-deep" alt="Kết quả DnCNN" />
+            </figure>
+          </div>
+        </div>
+
+        <!-- Synchronized ROI Zoom Crops -->
+        <div class="card">
+          <h3>Soi cùng một vùng chi tiết (Zoomed Detail ROI)</h3>
+          <div class="crop-grid" id="step2-crop-grid">
+            <figure class="crop-card">
+              <figcaption>Trước xử lý (Nhiễu)</figcaption>
+              <img id="crop-degraded" alt="ROI nhiễu" />
+            </figure>
+            <figure class="crop-card">
+              <figcaption>Baseline cổ điển</figcaption>
+              <img id="crop-baseline" alt="ROI baseline" />
+            </figure>
+            <figure class="crop-card crop-highlight">
+              <figcaption>DnCNN (Nhóm chọn)</figcaption>
+              <img id="crop-deep" alt="ROI DnCNN" />
+            </figure>
+            <figure class="crop-card hidden" id="crop-clean-wrap">
+              <figcaption>Ảnh gốc sạch (Ground Truth)</figcaption>
+              <img id="crop-clean" alt="ROI sạch" />
+            </figure>
+          </div>
+        </div>
+
+        <!-- Metrics & Error Heatmaps when clean_gt is present -->
+        <div class="card" id="step2-gt-card">
+          <div class="card-header">
+            <h3>Đánh giá định lượng &amp; Ảnh sai khác so với ảnh sạch</h3>
+            <span class="muted" id="gt-alignment-note"></span>
+          </div>
+          <div id="step2-metrics-wrap" class="hidden">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Phiên bản ảnh</th>
+                  <th>PSNR (dB) ↑</th>
+                  <th>SSIM ↑</th>
+                </tr>
+              </thead>
+              <tbody id="step2-metrics-body"></tbody>
+            </table>
+            <div class="compare-grid-3" style="margin-top: 14px;">
+              <figure class="img-card">
+                <figcaption>Sai khác: Ảnh nhiễu vs. Sạch (×4)</figcaption>
+                <img id="err-degraded" alt="Error map degraded" />
+              </figure>
+              <figure class="img-card">
+                <figcaption>Sai khác: Baseline vs. Sạch (×4)</figcaption>
+                <img id="err-baseline" alt="Error map baseline" />
+              </figure>
+              <figure class="img-card img-card-highlight">
+                <figcaption>Sai khác: DnCNN vs. Sạch (×4)</figcaption>
+                <img id="err-deep" alt="Error map DnCNN" />
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- STEP 3: DEPTH-AWARE PORTRAIT PROCESSING               -->
+    <!-- ===================================================== -->
+    <section id="panel-step-3" class="step-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Bước 3: Xử lý theo chiều sâu (Depth-Anything-V2-Small)</h2>
+            <p class="muted">Ước lượng độ sâu tương đối, tạo vùng chọn mềm có mép chuyển mượt và xóa phông chân dung theo chiều sâu.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-run-step3">Cập nhật hiệu ứng</button>
+            <button class="btn btn-success hidden" id="btn-goto-step4">Sang Bước 4: Lưu &amp; Tìm ảnh →</button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div>
+            <label for="depth-blur">Cường độ làm mờ (Bokeh): <span id="depth-blur-val">16</span></label>
+            <input type="range" id="depth-blur" min="0" max="36" step="1" value="16" />
+          </div>
+          <div>
+            <label for="depth-thresh">Ngưỡng chủ thể gần: <span id="depth-thresh-val">0.50</span></label>
+            <input type="range" id="depth-thresh" min="0.15" max="0.85" step="0.02" value="0.50" />
+          </div>
+          <div>
+            <label for="depth-feather">Độ mềm mép chuyển (Feather): <span id="depth-feather-val">0.18</span></label>
+            <input type="range" id="depth-feather" min="0.04" max="0.40" step="0.02" value="0.18" />
+          </div>
+          <div>
+            <label for="depth-desat">Giảm bão hòa nền: <span id="depth-desat-val">15%</span></label>
+            <input type="range" id="depth-desat" min="0" max="75" step="5" value="15" />
+          </div>
+          <div class="checkbox-wrap">
+            <label>
+              <input type="checkbox" id="depth-invert" />
+              Đảo vùng nét (lấy nét hậu cảnh)
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="step3-results" class="card hidden">
+        <div class="card-header">
+          <h3>Kết quả phân tích chiều sâu &amp; Lưu tách biệt 2 ảnh</h3>
+          <div class="header-actions">
+            <a id="dl-restored" class="btn btn-outline" download="restored.png">⬇ Tải ảnh phục hồi</a>
+            <a id="dl-effect" class="btn btn-outline" download="depth_effect.png">⬇ Tải ảnh có hiệu ứng</a>
+            <a id="dl-session-zip" class="btn btn-outline" download>⬇ Xuất toàn bộ phiên (.zip)</a>
+          </div>
+        </div>
+        <div class="compare-grid-2">
+          <figure class="img-card img-card-highlight">
+            <figcaption>Ảnh có hiệu ứng chiều sâu (Portrait Bokeh)</figcaption>
+            <img id="img-s3-effect" alt="Ảnh có hiệu ứng" />
+          </figure>
+          <figure class="img-card">
+            <figcaption>Bản đồ độ sâu (Relative Depth Map — Inferno)</figcaption>
+            <img id="img-s3-depth" alt="Bản đồ độ sâu" />
+          </figure>
+          <figure class="img-card">
+            <figcaption>Vùng chọn mềm (Soft Feathered Mask)</figcaption>
+            <img id="img-s3-mask" alt="Vùng chọn mềm" />
+          </figure>
+          <figure class="img-card">
+            <figcaption>Biên đối tượng &amp; Biên độ sâu</figcaption>
+            <img id="img-s3-boundary" alt="Biên đối tượng" />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- STEP 4: SEMANTIC ARCHIVE & MULTILINGUAL SEARCH        -->
+    <!-- ===================================================== -->
+    <section id="panel-step-4" class="step-panel">
+      <div class="two-col-layout">
+        <!-- Left: Archive current scene & Persistence -->
+        <div class="card">
+          <h2>Lưu cảnh hiện tại &amp; Quản lý Bộ sưu tập</h2>
+          <p class="muted">
+            Mô hình đồng nhất: <code>google/siglip-base-patch16-256-multilingual</code>.<br />
+            Mặc định lập chỉ mục từ <strong>Ảnh đã phục hồi</strong> và lưu riêng cả 2 phiên bản ảnh.
+          </p>
+
+          <form id="archive-add-form" class="stack-form">
+            <div class="form-group">
+              <label for="archive-title">Tên cảnh lưu trữ</label>
+              <input type="text" id="archive-title" placeholder="Ví dụ: Nữ phi hành gia (3 góc chụp)" />
+            </div>
+            <div class="form-group">
+              <label for="archive-index-source">Nguồn lập chỉ mục tìm kiếm</label>
+              <select id="archive-index-source">
+                <option value="restored" selected>Ảnh đã phục hồi (Mặc định theo đề bài)</option>
+                <option value="depth_effect">Ảnh có hiệu ứng chiều sâu</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-archive-save" disabled>
+              Lưu phiên hiện tại vào Bộ sưu tập
+            </button>
+          </form>
+
+          <div class="divider"><span>Tiện ích bộ sưu tập &amp; Khôi phục sau khởi động lại</span></div>
+
+          <div class="tool-buttons">
+            <button class="btn btn-outline" id="btn-seed-samples">Nạp sẵn 4 cảnh mẫu vào kho</button>
+            <a class="btn btn-outline" id="btn-export-archive" href="/api/archive/export">⬇ Xuất bộ sưu tập (.zip)</a>
+            <button class="btn btn-outline" id="btn-rebuild-index">↻ Dựng lại chỉ mục (Rebuild)</button>
+            <label class="btn btn-outline file-btn">
+              ⬆ Nhập bộ sưu tập (.zip)
+              <input type="file" id="input-import-zip" accept=".zip,application/zip" hidden />
+            </label>
+          </div>
+        </div>
+
+        <!-- Right: Semantic Search -->
+        <div class="card">
+          <h2>Tìm ảnh bằng câu mô tả (Tiếng Việt &amp; English)</h2>
+          <p class="muted">
+            Hỗ trợ truy vấn tự nhiên bằng <strong>Tiếng Việt (vi)</strong> và <strong>English (en)</strong> qua cùng một không gian vector SigLIP.
+          </p>
+
+          <form id="search-form" class="search-row">
+            <input
+              type="text"
+              id="search-query"
+              placeholder="Nhập mô tả cảnh... VD: 'nữ phi hành gia mặc đồ cam' hoặc 'a cup of coffee'"
+            />
+            <button type="submit" class="btn btn-primary" id="btn-search">Tìm ảnh</button>
+          </form>
+
+          <div class="query-chips">
+            <span class="muted">Gợi ý nhanh:</span>
+            <button type="button" class="chip" data-q="nữ phi hành gia mặc đồ bảo hộ màu cam">nữ phi hành gia mặc đồ cam</button>
+            <button type="button" class="chip" data-q="tách cà phê espresso đặt trên đĩa">tách cà phê trên đĩa</button>
+            <button type="button" class="chip" data-q="chú mèo lông màu cam nhìn gần">chú mèo lông cam</button>
+            <button type="button" class="chip" data-q="a rocket on a launchpad at night">rocket on launchpad (EN)</button>
+          </div>
+
+          <div id="search-results-wrap" class="results-list">
+            <p class="muted">Chưa có truy vấn tìm kiếm. Hãy nạp cảnh mẫu hoặc lưu cảnh hiện tại rồi nhập câu mô tả.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Archive Gallery -->
+      <div class="card">
+        <div class="card-header">
+          <h3>Toàn bộ cảnh trong Bộ sưu tập (<span id="gallery-count">0</span>)</h3>
+          <span class="muted" id="index-status-text">Chỉ mục: sẵn sàng</span>
+        </div>
+        <div id="archive-gallery" class="gallery-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loading-text">Đang xử lý...</p>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

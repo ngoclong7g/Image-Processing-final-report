@@ -1,0 +1,13 @@
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Ephemeral browser session scratch outputs & partial downloads
+data/sessions/
+*.pth.tmp
+*.tmp

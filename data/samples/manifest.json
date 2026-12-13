@@ -1,0 +1,87 @@
+{
+  "version": "1.0",
+  "license_note": "All sample images are derived from Public Domain / CC0 standard scientific photographs shipped with scikit-image.",
+  "samples": [
+    {
+      "id": "astronaut_3view",
+      "title": "Bộ 3 ảnh: Nữ phi hành gia (Full 4 bước)",
+      "description": "3 góc chụp chồng lấp có lệch phối cảnh & nhiễu cảm biến (sigma=22) kèm ảnh sạch đối chiếu.",
+      "category": "multi_view",
+      "views": [
+        "astronaut_3view/view_1.png",
+        "astronaut_3view/view_2.png",
+        "astronaut_3view/view_3.png"
+      ],
+      "clean_gt": "astronaut_3view/clean_gt.png",
+      "expected_alignment": "accepted",
+      "source_credit": "NASA Public Domain (Eileen Collins via scikit-image.data.astronaut)",
+      "suggested_queries": [
+        "nữ phi hành gia mặc đồ bảo hộ màu cam",
+        "portrait of an astronaut in an orange spacesuit"
+      ]
+    },
+    {
+      "id": "coffee_2view",
+      "title": "Bộ 2 ảnh: Tách cà phê espresso",
+      "description": "2 ảnh chồng lấp vùng tách cà phê trên đĩa kèm nhiễu (sigma=22) và ảnh sạch.",
+      "category": "multi_view",
+      "views": [
+        "coffee_2view/view_1.png",
+        "coffee_2view/view_2.png"
+      ],
+      "clean_gt": "coffee_2view/clean_gt.png",
+      "expected_alignment": "accepted",
+      "source_credit": "Rachel Michetti, CC0 Public Domain (via scikit-image.data.coffee)",
+      "suggested_queries": [
+        "tách cà phê espresso đặt trên đĩa",
+        "a cup of coffee on a saucer"
+      ]
+    },
+    {
+      "id": "rocket_single",
+      "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+      "description": "1 ảnh nhiễu cao (sigma=25) kèm ảnh gốc sạch để đo PSNR/SSIM và bản đồ sai khác.",
+      "category": "single_image",
+      "views": [
+        "rocket_single/view_1.png"
+      ],
+      "clean_gt": "rocket_single/clean_gt.png",
+      "expected_alignment": "single_passthrough",
+      "source_credit": "SpaceX, CC0 Public Domain (via scikit-image.data.rocket)",
+      "suggested_queries": [
+        "tên lửa trên bệ phóng vào ban đêm",
+        "a rocket standing on a launchpad at night"
+      ]
+    },
+    {
+      "id": "cat_single",
+      "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+      "description": "Ảnh cận cảnh mèo có nhiễu (sigma=24) kèm ảnh gốc sạch — minh họa hiệu ứng xóa phông & tìm ảnh.",
+      "category": "single_image",
+      "views": [
+        "cat_single/view_1.png"
+      ],
+      "clean_gt": "cat_single/clean_gt.png",
+      "expected_alignment": "single_passthrough",
+      "source_credit": "Stefan van der Walt, CC0 Public Domain (via scikit-image.data.chelsea)",
+      "suggested_queries": [
+        "chú mèo lông màu cam nhìn gần",
+        "close-up portrait of an orange cat"
+      ]
+    },
+    {
+      "id": "error_different_scenes",
+      "title": "Tình huống lỗi: 2 ảnh khác cảnh (Mèo + Tên lửa)",
+      "description": "Kiểm thử từ chối căn chỉnh (rejected) khi ảnh không cùng cảnh và khôi phục bằng ảnh tham chiếu.",
+      "category": "error_case",
+      "views": [
+        "error_different_scenes/view_1.png",
+        "error_different_scenes/view_2.png"
+      ],
+      "clean_gt": null,
+      "expected_alignment": "rejected",
+      "source_credit": "Combined CC0 samples (chelsea + rocket via scikit-image)",
+      "suggested_queries": []
+    }
+  ]
+}

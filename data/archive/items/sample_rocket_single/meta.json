@@ -1,0 +1,16 @@
+{
+  "item_id": "sample_rocket_single",
+  "title": "Ảnh đơn: Tên lửa trên bệ phóng ban đêm",
+  "created_at": "2026-12-13T06:23:18.318898+00:00",
+  "index_source": "restored",
+  "restored_rel": "restored.png",
+  "depth_effect_rel": "depth_effect.png",
+  "metadata": {
+    "source_credit": "SpaceX, CC0 Public Domain (via scikit-image.data.rocket)",
+    "suggested_queries": [
+      "tên lửa trên bệ phóng vào ban đêm",
+      "a rocket standing on a launchpad at night"
+    ],
+    "seeded_sample": "rocket_single"
+  }
+}

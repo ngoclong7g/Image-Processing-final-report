@@ -1,0 +1,16 @@
+{
+  "item_id": "sample_cat_single",
+  "title": "Ảnh đơn: Chân dung chú mèo lông cam",
+  "created_at": "2026-12-13T06:23:20.783482+00:00",
+  "index_source": "restored",
+  "restored_rel": "restored.png",
+  "depth_effect_rel": "depth_effect.png",
+  "metadata": {
+    "source_credit": "Stefan van der Walt, CC0 Public Domain (via scikit-image.data.chelsea)",
+    "suggested_queries": [
+      "chú mèo lông màu cam nhìn gần",
+      "close-up portrait of an orange cat"
+    ],
+    "seeded_sample": "cat_single"
+  }
+}
